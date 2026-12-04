@@ -53,6 +53,47 @@ def test_reschedule_real_with_no_matches_sends_nothing(anki, tool):
     assert r["rescheduled"] == 0 and "setDueDate" not in anki.actions()
 
 
+def test_shuffle_dry_run_default_never_writes(anki, tool):
+    for due in (1, 2, 3):
+        anki.add_note("D", due=due)
+    r = tool("anki_shuffle_new_cards")("deck:D")
+    assert r["dry_run"] is True and r["would_shuffle"] == 3
+    assert not anki.writes()
+
+
+def test_shuffle_real_permutes_positions_among_new_cards_only(anki, tool, monkeypatch):
+    from mcp_anki.tools import scheduling
+    monkeypatch.setattr(scheduling.random, "shuffle", lambda x: x.reverse())
+    ids = [anki.add_note("D", due=due)[1] for due in (10, 11, 12)]
+    _, rev = anki.add_note("D", type=2, queue=2, due=999)
+    _, other = anki.add_note("Other", due=5)
+    r = tool("anki_shuffle_new_cards")("deck:D", dry_run=False)
+    assert r["shuffled"] == 3 and r["skipped_not_new"] == 1
+    assert [anki.cards[i]["due"] for i in ids] == [12, 11, 10]
+    assert anki.cards[rev]["due"] == 999 and anki.cards[other]["due"] == 5
+
+
+def test_shuffle_refuses_above_limit_and_writes_nothing(anki, tool):
+    for due in (1, 2, 3):
+        anki.add_note("D", due=due)
+    assert "error" in tool("anki_shuffle_new_cards")("deck:D", dry_run=False, limit=2)
+    assert not anki.writes()
+
+
+def test_shuffle_with_fewer_than_two_new_cards_sends_nothing(anki, tool):
+    anki.add_note("D", due=1)
+    r = tool("anki_shuffle_new_cards")("deck:D", dry_run=False)
+    assert r["shuffled"] == 0 and not anki.writes()
+
+
+def test_shuffle_reports_failed_position_writes(anki, tool, monkeypatch):
+    for due in (1, 2):
+        anki.add_note("D", due=due)
+    monkeypatch.setattr(anki, "a_setSpecificValueOfCard", lambda **k: [False])
+    r = tool("anki_shuffle_new_cards")("deck:D", dry_run=False)
+    assert "error" in r and "failed" in r["error"]
+
+
 # ---- empty-query guard ------------------------------------------------------------------
 BLANKS = ["", " ", "   ", "\t\n"]
 
@@ -63,6 +104,7 @@ BLANKS = ["", " ", "   ", "\t\n"]
     ("anki_get_notes", "search_query", {}),
     ("anki_check_exists", "search_query", {}),
     ("anki_reschedule_cards", "search_query", {"days": "0"}),
+    ("anki_shuffle_new_cards", "search_query", {}),
     ("anki_move_cards", "query", {"deck": "Default"}),
 ])
 def test_blank_query_never_reaches_find(anki, tool, name, key, extra, q):

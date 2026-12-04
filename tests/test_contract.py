@@ -17,7 +17,7 @@ EXPECTED = {
     "anki_list_decks", "anki_get_deck_preset_limits", "anki_set_deck_preset_limits",
     "anki_get_deck_stats", "anki_list_decks_with_ids", "anki_create_deck", "anki_move_cards",
     "anki_delete_deck",
-    "anki_reschedule_cards",
+    "anki_reschedule_cards", "anki_shuffle_new_cards",
     "test_anki_connection", "anki_sync",
 }
 
@@ -44,13 +44,14 @@ SAMPLE = {
     "anki_move_cards": {"deck": "D", "query": "deck:D"},
     "anki_delete_deck": {"deck": "D"},
     "anki_reschedule_cards": {"search_query": "deck:D", "days": "0"},
+    "anki_shuffle_new_cards": {"search_query": "deck:D"},
     "test_anki_connection": {},
     "anki_sync": {},
 }
 
 
 def test_exact_tool_set():
-    assert {t.name for t in TOOLS} == EXPECTED and len(TOOLS) == 21
+    assert {t.name for t in TOOLS} == EXPECTED and len(TOOLS) == 22
     assert set(SAMPLE) == EXPECTED
 
 
@@ -96,7 +97,7 @@ def test_destructive_tools_default_to_dry_run(t):
 
 def test_destructive_tool_inventory():
     assert {t.name for t in TOOLS if t.annotations and t.annotations.destructiveHint} == {
-        "anki_delete_note", "anki_delete_deck", "anki_reschedule_cards"}
+        "anki_delete_note", "anki_delete_deck", "anki_reschedule_cards", "anki_shuffle_new_cards"}
 
 
 @pytest.mark.parametrize("t", TOOLS, ids=lambda t: t.name)
