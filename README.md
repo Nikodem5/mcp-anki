@@ -57,6 +57,7 @@ Anki has to be open for every tool to work.
 | `anki_get_cards` | Card-level scheduling data (interval, ease, lapses, due) |
 | `anki_delete_note` | Delete a note and its cards; previews by default |
 | `anki_reschedule_cards` | Move the due date of every card matching a query; previews by default |
+| `anki_shuffle_new_cards` | Randomly re-order the new cards matching a query; previews by default |
 | `anki_list_decks` | List every deck name in the collection |
 | `anki_list_decks_with_ids` | Deck names with ids |
 | `anki_create_deck` | Create a deck if missing |
@@ -90,6 +91,16 @@ capping how many cards a day shows, it moves the cards themselves. `deck:"HSK 4"
 `days="1-14"` spreads a backlog of 220 due cards over the next two weeks at roughly 16 a day.
 It previews by default (`dry_run` is `True`); applying it overwrites due dates irreversibly,
 with Ctrl+Z in the Anki app as the only undo.
+
+## Shuffling new cards
+
+`anki_shuffle_new_cards` is the API version of the browser's Reposition with "Randomize
+order": the matched new cards swap queue positions among themselves, so cards added in
+clusters (five cards on the same grammar pattern in a row) come up interleaved. Use a query
+such as `deck:Production`; cards that are not new are left alone. Cards added later land at
+the end of the queue, so run it again after adding a batch, or set the deck's "New card sort
+order" to random in Deck Options if it should always be random. It previews by default
+(`dry_run` is `True`) and cannot be undone through the API.
 
 ## License
 

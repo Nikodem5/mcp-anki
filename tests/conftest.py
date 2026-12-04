@@ -280,6 +280,23 @@ class FakeAnki:
     def a_setDueDate(self, cards, days):
         return True
 
+    def a_setSpecificValueOfCard(self, card, keys, newValues, warning_check=False):
+        if not warning_check:  # real AnkiConnect refuses to write without the explicit flag
+            return [False] * len(keys)
+        for k, v in zip(keys, newValues):
+            self.cards[card][k] = v
+        return [True] * len(keys)
+
+    def a_multi(self, actions):
+        out = []
+        for a in actions:
+            self.calls.append((a["action"], a.get("params", {})))
+            try:
+                out.append({"result": getattr(self, "a_" + a["action"])(**a.get("params", {})), "error": None})
+            except AnkiError as e:
+                out.append({"result": None, "error": str(e)})
+        return out
+
     # deck options
     def a_getDeckConfig(self, deck):
         if deck not in self.decks:
@@ -317,7 +334,7 @@ class FakeAnki:
 
 
 WRITE_ACTIONS = {"addNote", "addNotes", "updateNote", "updateNoteFields", "deleteNotes", "deleteDecks",
-                 "changeDeck", "setDueDate", "createDeck", "saveDeckConfig", "setDeckConfigId",
+                 "changeDeck", "setDueDate", "setSpecificValueOfCard", "multi", "createDeck", "saveDeckConfig", "setDeckConfigId",
                  "cloneDeckConfigId", "sync"}
 
 

@@ -182,6 +182,7 @@ def test_no_optional_param_rejects_null():
     ("anki_delete_note", {"note_id": 1}),
     ("anki_delete_deck", {"deck": "x"}),
     ("anki_reschedule_cards", {"search_query": "a", "days": "0"}),
+    ("anki_shuffle_new_cards", {"search_query": "a"}),
 ])
 def test_dry_run_null_is_rejected_not_coerced(anki, call, name, args):
     with pytest.raises(ToolError):
